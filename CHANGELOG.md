@@ -4,6 +4,13 @@ All notable changes to taste-skill live here. The repo follows SemVer-ish discip
 
 ---
 
+## Unreleased
+
+- **Brand colors:** custom `start.mjs brand` inputs now require strict hex, the system's non-violet hue range and readable text/accent contrast. Direct `css --palette` selection also applies the same palette and page-kind filters as `deal`; action colors fall back to ink unless the accent reaches 3:1.
+- **Section rhythm:** the layout checker reports `screen-free` instead of letting `data-screen="free"` bypass section-height checks. Planning guidance distinguishes intrinsic content height from viewport height and explains the complementary sparse/empty-area thresholds.
+- **Photographs:** `photos.mjs fetch --eager id,id` can omit lazy loading for selected non-hero images that must be available before scroll (for example, a nav or tab image). Other non-hero images stay lazy.
+- **Regression tests:** a dependency-free suite covers brand guards, section contracts and generated responsive photo markup; CI runs it, and `tests/README.md` documents fast and browser integration checks.
+
 ## 2.5.1 - 2026-11-07
 
 What a 44-site test of `2.5.0` showed, fixed: builds now iterate until the checker is clean, every page moves a little, products without photographs are shown in photographs, palettes fit the trade, the copy gets a voice of its own, and nothing lies on anything else on a phone. The kit's own page models now pass the checker at 1440 and 390.

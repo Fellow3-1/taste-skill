@@ -305,8 +305,9 @@ Each line names its checks: `consistency.mjs` ids in brackets, `check.mjs` findi
   hero-fill, fold-action, fold-cut] {hero-fold}.
 - **One section per screen:** every section 1 or 2 screens, its h2 first and top-aligned, no
   neighbour's heading or picture in its tile, nothing sparse, no section half empty [section-height, one-section,
-  one-heading, section-air, one-screen, section-gaps, empty-area] {screen-short, screen-height, sparse,
-  neighbour, neighbour-ground}.
+  one-heading, section-air, one-screen, section-gaps, empty-area] {screen-short, screen-height, screen-free,
+  sparse, neighbour, neighbour-ground}. A quote, logo row, stat row or FAQ under 495px (464px on a
+  phone) merges into the section above; never use `data-screen="free"` to exempt a short section.
 - **Equal edges:** every block on the `.wrap` lines or the grid's columns, nothing out to one side,
   no sideways scroll [container-edges, row-lines, split-pair, off-grid, right-edge, col-edge,
   spill, off-viewport, stagger, top-stagger] {edge-left, edge-right, spill, bleed-one-side,

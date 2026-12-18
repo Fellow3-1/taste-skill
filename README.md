@@ -151,9 +151,9 @@ Everything is a plain Node 22+ script in the skill folder; none installs anythin
 
 | Tool | What it does |
 | --- | --- |
-| `scripts/start.mjs` | Deals a palette and a Google Fonts pairing for the page kind and prints the `<head>` links and `:root` tokens. |
+| `scripts/start.mjs` | Deals a palette and a Google Fonts pairing for the page kind; custom brand colors are contrast-checked and violet/lavender is rejected. |
 | `assets/layout/deal.mjs` | Deals one of eleven tested hero layouts; `assets/layout/check.mjs` checks it with long-headline stress tests. |
-| `scripts/photos.mjs` | Deals vetted photographs by trade, enforces image weight and writes the one footer credit line. |
+| `scripts/photos.mjs` | Deals vetted photographs by trade, enforces image weight, can eagerly load selected nav/tab images, and writes the one footer credit line. |
 | `scripts/icons.mjs` | Resolves real brand and interface icons into local SVG files. |
 | `scripts/effects.mjs`, `scripts/moments.mjs` | Deal shader grounds for tech, gaming and software pages, and the moments for every kind. |
 | `scripts/gate.mjs`, `scripts/copy-lint.mjs` | The finish gate (also a Stop hook) and the copy linter it runs. |
@@ -161,6 +161,10 @@ Everything is a plain Node 22+ script in the skill folder; none installs anythin
 | `scripts/perf.mjs`, `scripts/shoot.mjs` | Page weight and speed, and full-page and per-section screenshots. |
 
 First run, from the project folder (a deal also arms the finish gate there): `node scripts/start.mjs deal --page software` (kinds: `software`, `gaming`, `tech`, `product`, `service`, `place`). Check a built page with `node scripts/consistency.mjs <url or file> --page <kind>`.
+
+## Testing
+
+Run the offline regression suite with `node tests/quality-regressions.mjs`. Browser integration checks for the shipped page models and the frontmatter dependency are documented in [`tests/README.md`](tests/README.md).
 
 ## Moved skills
 
