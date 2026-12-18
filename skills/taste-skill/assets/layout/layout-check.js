@@ -28,8 +28,9 @@
     neighbour-ground         ... or another section's own ground (a colour band) shows.
     hero-fold                the hero does not fill the first screen, runs past it (taller than one
                              screen), or the next section shows on it.
+    screen-free              a section uses data-screen="free" to bypass the screen checks.
   Elements inside a visual (cards, frames, panels, stages, UI fragments, a collage) are not page edges.
-  data-edge-free on an element skips it; data-screen="free" on a section skips the screen rules.
+  data-edge-free on an element skips that element's edge check; no section may opt out of screen checks.
 */
 window.lyCheck = function lyCheck(opts = {}) {
   const tol = opts.tol ?? 1.5;
@@ -179,13 +180,14 @@ window.lyCheck = function lyCheck(opts = {}) {
     // design, as the checker reads it: never sparse
     const stmt = (s.matches('.statement, [class*="section--statement"], [data-statement]') && (s.matches('[data-moment]') || !!s.querySelector('[data-moment]')))
       || s.matches('[data-moment="word-highlight"]') || !!s.querySelector('[data-moment="word-highlight"]');
-    return { el: s, r, ink, cTop, cBot, bg: bgOf(s), free: s.matches('[data-screen="free"]'), most: chapters ? 4 : 2, stmt };
+    return { el: s, r, ink, cTop, cBot, bg: bgOf(s), freeRequested: s.matches('[data-screen="free"]'), most: chapters ? 4 : 2, stmt };
   });
   const pageBg = getComputedStyle(document.body).backgroundColor;
   const footer = document.querySelector('body > footer, footer.footer');
   info.forEach((s, i) => {
     const h = s.r.bottom - s.r.top;
-    if (!s.free && h < screen - tol) add('screen-short', name(s.el), `${Math.round(h)}px tall; one screen under the nav is ${Math.round(screen)}px`);
+    if (s.freeRequested) add('screen-free', name(s.el), 'data-screen="free" cannot exempt a section from the one- or two-screen checks; remove it and size the content to the screen');
+    if (h < screen - tol) add('screen-short', name(s.el), `${Math.round(h)}px tall; one screen under the nav is ${Math.round(screen)}px`);
     // a phone section is at least its screens and grows with what it holds (system.css): taller than a screen and
     // filled by its content (0.7 of it or more, the rest is its padding) it is not off its count; one that grows
     // past two screens still is (--hm: 2 and two groups, or less content)
@@ -194,8 +196,8 @@ window.lyCheck = function lyCheck(opts = {}) {
     // viewports too (under a sticky nav a screen is the viewport less the nav)
     const u = s.most > 2 ? vh : screen;
     const exact = (vw >= 1280 || vw < 640) && !grown, off = Math.min(...Array.from({ length: s.most }, (_, k) => Math.abs(h - (k + 1) * u)));
-    if (!s.free && i > 0 && ((exact && off > tol) || h > s.most * u + tol)) add('screen-height', name(s.el), `${Math.round(h)}px, ${(h / u).toFixed(2)} screens; ${s.most > 2 ? 'a live photo-chapters section is a whole number of screens, four at most' : `a section is exactly one or two (--h)${vw < 640 ? ', or on a phone at least one that its content fills' : ''}`}`);
-    if (!s.free && !s.stmt && i > 0 && s.ink.length && (s.cBot - s.cTop) / h < 0.5) add('sparse', name(s.el), `its content fills ${Math.round(100 * (s.cBot - s.cTop) / h)}% of its screen; merge it or give it its visual (0.55 is the aim)`);
+    if (i > 0 && ((exact && off > tol) || h > s.most * u + tol)) add('screen-height', name(s.el), `${Math.round(h)}px, ${(h / u).toFixed(2)} screens; ${s.most > 2 ? 'a live photo-chapters section is a whole number of screens, four at most' : `a section is exactly one or two (--h)${vw < 640 ? ', or on a phone at least one that its content fills' : ''}`}`);
+    if (!s.stmt && i > 0 && s.ink.length && (s.cBot - s.cTop) / h < 0.5) add('sparse', name(s.el), `its content fills ${Math.round(100 * (s.cBot - s.cTop) / h)}% of its screen; merge it or give it its visual (0.55 is the aim)`);
     const ch = s.cBot - s.cTop;
     // frame the section as the judge does: its top at the top of the screen (the hero at scroll 0), and a
     // second frame one screen down when it is two screens tall; with a header that is not fixed, its top
@@ -216,7 +218,7 @@ window.lyCheck = function lyCheck(opts = {}) {
         add('neighbour-ground', name(s.el), `framed, ${Math.round(px)}px of ${name(o.el)}'s ground shows`);
       }
     });
-    if (footer && !s.free) {
+    if (footer) {
       const fr = doc(footer.getBoundingClientRect());
       if (fr.top < bot - 2 && fr.bottom > top) add('neighbour', name(s.el), `framed, ${Math.round(Math.min(fr.bottom, bot) - Math.max(fr.top, top))}px of the footer shows`);
     }

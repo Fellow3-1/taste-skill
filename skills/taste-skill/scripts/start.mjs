@@ -27,7 +27,7 @@
       --display-stretch, --display-axes, --ly-scale), and records the choice in the history. A pairing that
       is not on the kind's list stops (exit 2) unless --force.
   node scripts/start.mjs brand --page <kind> --bg "#.." --ink "#.." --accent "#.." [--surface "#.."] [--muted "#.."] --type <id>
-      the same block from a client's own colours
+      the same block from a client's own colours; hex only, contrast checked, violet/lavender rejected
   node scripts/start.mjs types --page <kind>
       every pairing the kind can be dealt, with its exact Google Fonts link
 
@@ -52,6 +52,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { color } from '../assets/effects/fx.js';
+import { isVioletColor, validateBrandColors } from './brand-colors.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const lib = f => JSON.parse(fs.readFileSync(path.join(here, '..', 'library', f), 'utf8'));
@@ -59,9 +60,8 @@ const args = process.argv.slice(2);
 const cmd = args[0];
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
 
-// company-site palettes: quiet grounds
-const isViolet = c => { const [, C, h] = color.lch(c); return C > 0.05 && h > 275 && h < 330; };
-const paletteOk = p => color.chroma(p.bg) < 0.045 && !isViolet(p.accent) && !p.tags.includes('flat-loud');
+// company-site palettes: quiet grounds; the same hue guard applies to dealt and custom colors
+const paletteOk = p => color.chroma(p.bg) < 0.045 && !isVioletColor(p.accent) && !p.tags.includes('flat-loud');
 
 const palettes = lib('palettes.json').filter(paletteOk);
 
@@ -179,9 +179,9 @@ function tokens(p) {
   const invAccent = color.contrast(accent, invBg) >= 3 && (color.chroma(invBg) < 0.03 || color.hueDistance(accent, invBg) > 20) ? accent : invInk;
   const invAccentInk = invAccent === accent ? accentInk : invBg;
   // buttons and links: the accent when it stands out from the ground, else the ink
-  const action = color.contrast(accent, bg) >= 2.2 ? accent : ink;
+  const action = color.contrast(accent, bg) >= 3 ? accent : ink;
   const actionInk = action === accent ? accentInk : bg;
-  const invAction = color.contrast(invAccent, invBg) >= 2.2 ? invAccent : invInk;
+  const invAction = color.contrast(invAccent, invBg) >= 3 ? invAccent : invInk;
   const invActionInk = invAction === invAccent ? invAccentInk : invBg;
   return { bg, surface, ink, muted, accent, accentInk, action, actionInk, invBg, invSurface, invInk, invMuted, invAccent, invAccentInk, invAction, invActionInk };
 }
@@ -454,9 +454,17 @@ if (cmd === 'deal') {
   if (cmd === 'css') {
     p = lib('palettes.json').find(x => x.id === opt('palette'));
     if (!p) { console.error('start: --palette <id> from library/palettes.json is required'); process.exit(1); }
+    if (!paletteOk(p)) { console.error(`start: palette ${p.id} is excluded by the house rules (quiet ground, no violet/lavender accent, no flat-loud tag)`); process.exit(2); }
+    if (!techPage && color.isDark(p.bg)) { console.error(`start: palette ${p.id} has a dark ground; dark pages are reserved for tech, software and gaming`); process.exit(2); }
+    if (placePage && !placeGround(p)) { console.error(`start: palette ${p.id} is not a light, low-saturation ground for a place page`); process.exit(2); }
   } else {
     p = { bg: opt('bg'), ink: opt('ink'), accent: opt('accent'), surface: opt('surface', undefined), muted: opt('muted', undefined), fields: [] };
     if (typeof p.bg !== 'string' || typeof p.ink !== 'string' || typeof p.accent !== 'string') { console.error('start: brand needs --bg --ink --accent'); process.exit(1); }
+    const problems = validateBrandColors(p, page);
+    if (problems.length) {
+      console.error('start: invalid brand colours:\n  - ' + problems.join('\n  - '));
+      process.exit(2);
+    }
   }
   const radius = ['sharp', 'soft', 'round'].includes(opt('radius')) ? opt('radius') : 'soft';
   console.log(block(tokens(p), typeVars(t), radius));

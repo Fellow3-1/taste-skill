@@ -62,7 +62,8 @@ node <skill>/scripts/gate.mjs --start index.html --kind <kind> --category "<what
 
   A file whose text is a kit file's is the kit's, wherever it sits. The two checkers' ids for one fault of
   one section (section-height / screen-height / screen-short, one-section / neighbour) are one finding.
-  A full run takes a few minutes on a CPU Chrome.
+  `screen-free` is an additional layout finding when a page tries to opt out of those checks. A full run
+  takes a few minutes on a CPU Chrome.
 - **WARNs never block,** but for two house rules the checker only WARNs and the gate holds as FAILs:
   `hero-enter` (the hero has no `data-enter`, or the head line that sets `html.m-enter` is missing) and
   `moment-none` (the page deals no moment). The first few WARNs are listed.

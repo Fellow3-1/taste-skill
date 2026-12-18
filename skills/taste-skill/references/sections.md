@@ -49,9 +49,12 @@ section 2) and, on tech, the section that holds the effect, the scene or a momen
 - **The main action** reads the same, word for word, in the nav, the hero, the close (or the
   booking) and the phone bar, and nowhere else as a filled button (a place whose action is Get
   directions keeps it out of the nav, section 4).
-- **Merge short blocks:** a quote, logo row, stat row or FAQ that alone would hold under 495px (464
-  at 390) goes into the section above as its last element, 64 to 96px under its content, with no
-  heading or ground of its own. An FAQ that reaches 495px with its answers open is its own section.
+- **Merge short blocks:** a quote, logo row, stat row or FAQ whose actual content, with every answer
+  open, is under 495px tall (464px at 390) goes into the section above as its last element, 64 to
+  96px under its content, with no heading or ground of its own. Measure the block itself, not a
+  viewport-sized wrapper; never give a short block a standalone `--h: 1` section just to fill the
+  screen. At or above the threshold it may be its own section if it has the visual and content to
+  fill it; an FAQ that reaches 495px with its answers open is its own section.
 - **Repeats:** a card layout (2x2, bento, three cards, split card, open tiles) at most twice a page;
   neighbours never share a layout; on software, product and service a calmer section (quote, prices,
   FAQ) after at most two visual ones, and the back third of the page calm before the close. Repeat

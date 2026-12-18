@@ -12,7 +12,7 @@
     node <skill>/scripts/photos.mjs search "yoga studio interior" [--trade wellness] [--count 12] [--min 1600] [--orientation landscape|portrait] [--out .]
     node <skill>/scripts/photos.mjs search --trade hotel          a live search of Wikimedia Commons (CC0, CC BY, CC BY-SA, public domain JPEGs), by
                                                                   the trade's own search words when no words are given; writes .taste-skill/found.json
-    node <skill>/scripts/photos.mjs fetch 326,m61713103,f12345 --out <site folder> [--hero 326] [--big id] [--lqip] [--dir assets/img]
+    node <skill>/scripts/photos.mjs fetch 326,m61713103,f12345 --out <site folder> [--hero 326] [--eager id,id] [--big id] [--lqip] [--dir assets/img]
     node <skill>/scripts/photos.mjs credits --out <site folder> [--adapted c141] [--write] [--text]    the ONE footer line and the credits list for the photographs the pages use
 
   pick deals library frames as DETAIL slots: hands, tools, materials, process (the oven, the roasting drum, a hammer,
@@ -63,8 +63,9 @@
   and data-subject. A --hero also gets a
   780x975 (4:5) crop for the phone (a <picture>, needs ffmpeg) and sizes="100vw"; without ffmpeg its phone sizes term
   covers a 4:5 box instead. Either way it carries data-phone-fill, so a place hero's photograph may grow on a phone into
-  what its words leave (assets/layout/layout.css). The hero's 2x at 1440 (2880 wide) is not
-  in the library. Node 22+, no packages (ffmpeg only for the crops and WebP).
+  what its words leave (assets/layout/layout.css). `--eager id,id` leaves out `loading="lazy"` for non-hero images that
+  are visible before scroll or inside a menu or tab; all other non-hero images stay lazy. The hero's 2x at 1440 (2880 wide)
+  is not in the library. Node 22+, no packages (ffmpeg only for the crops and WebP).
   credits prints TWO things: the ONE footer line ("Photographs via Unsplash and Wikimedia Commons", a link to credits.html) and the
   credits list block (photographers, licences (the Public Domain Mark's own page for a public-domain file) and source pages),
   which belongs on its own page: --write makes credits.html in the site's legal-page shell. Never one link per photograph in the
@@ -852,8 +853,11 @@ const escRe = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 async function fetchCmd() {
   const ids = positional().flatMap((x) => x.split(',')).map((x) => x.trim()).filter(Boolean);
   const out = opt('out');
-  if (!ids.length || !out || out === true) die('usage: photos.mjs fetch <id,id,...> --out <site folder> [--hero <id>] [--big <id>] [--lqip] [--dir assets/img]');
+  if (!ids.length || !out || out === true) die('usage: photos.mjs fetch <id,id,...> --out <site folder> [--hero <id>] [--eager <id,id>] [--big <id>] [--lqip] [--dir assets/img]');
   const hero = new Set(String(opt('hero', '')).split(',').filter(Boolean));
+  const eager = new Set(String(opt('eager', '')).split(/[\s,]+/).map((x) => x.trim()).filter(Boolean));
+  const unknownEager = [...eager].filter((id) => !ids.includes(id));
+  if (unknownEager.length) die(`--eager may name only ids in this fetch command (not: ${unknownEager.join(', ')})`);
   const bigger = new Set(String(opt('big', '')).split(',').filter(Boolean)); // a full-bleed band: the largest file too
   const lqip = !!opt('lqip');
   const rel = String(opt('dir', 'assets/img')).replace(/\\/g, '/').replace(/\/$/, '');
@@ -920,7 +924,8 @@ async function fetchCmd() {
     const h = Math.round(srcW / p.ratio);
     const srcset = files.map((f) => rel + '/' + f.file + ' ' + f.w + 'w').join(', ');
     const style = [p.focus ? 'object-position: ' + p.focus : '', lqip && p.lqip ? 'background: center / cover url(' + p.lqip + ')' : ''].filter(Boolean).join('; ');
-    tags.push('<img src="' + rel + '/' + srcName + '" srcset="' + srcset + '" sizes="' + sizesFor(p, isHero && (crop ? 'crop' : 'whole')) + '" width="' + srcW + '" height="' + h + '" alt="' + p.alt.replace(/"/g, '&quot;') + '"' + (isHero ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"' + (isHero && !crop ? ' data-phone-fill' : '') + ' data-source="' + (p.standIn ? 'stand-in' : 'library-057') + '" data-subject="' + p.subject + '"' + (style ? ' style="' + style + '"' : '') + '>' + (p.wide ? '  <!-- wide: style="--ratio: 66.7%" on its frame -->' : ''));
+    const loadHint = isHero ? ' fetchpriority="high"' : eager.has(id) ? '' : ' loading="lazy"';
+    tags.push('<img src="' + rel + '/' + srcName + '" srcset="' + srcset + '" sizes="' + sizesFor(p, isHero && (crop ? 'crop' : 'whole')) + '" width="' + srcW + '" height="' + h + '" alt="' + p.alt.replace(/"/g, '&quot;') + '"' + loadHint + ' decoding="async"' + (isHero && !crop ? ' data-phone-fill' : '') + ' data-source="' + (p.standIn ? 'stand-in' : 'library-057') + '" data-subject="' + p.subject + '"' + (style ? ' style="' + style + '"' : '') + '>' + (p.wide ? '  <!-- wide: style="--ratio: 66.7%" on its frame -->' : ''));
     if (crop) { const i = tags.length - 1; tags[i] = '<picture data-phone-fill><source media="' + HERO_CROP.media + '" srcset="' + rel + '/' + crop.file + ' ' + HERO_CROP.w + 'w" sizes="100vw">' + tags[i] + '</picture>'; }
     // where the hero's tag goes: a full-bleed photograph (hero--place, hero--photo) is the section's one layer
     if (isHero) tags[tags.length - 1] += crop ? '  <!-- full-bleed (hero--place, hero--photo): <picture class="hero__bg">, a direct child of the section beside its .wrap; in a frame (.hero__media): as printed -->'
@@ -947,7 +952,7 @@ async function fetchCmd() {
     console.log('\npage images at 1440 (the file each of the ' + wt.length + ' photograph' + (wt.length === 1 ? '' : 's') + ' in this folder loads, the hero at 2x): about ' + n(total) + ' KiB of ' + n(PAGE_KIB.fail) + ' - ' + verdict);
     if (total > PAGE_KIB.warn) console.log('  heaviest: ' + [...wt].sort((a, b) => b.kb - a.kb).slice(0, 3).map((r) => r.n + ' ' + r.kb + ' KiB').join(', '));
   }
-  if (tags.length) console.log('\nthe <img> for each (the hero is sized 100vw, as Recipe 3 shows it full width, with a 780x975 phone crop in a <picture>; keep data-phone-fill on the hero picture or img; any other picture is sized for a half-width or full-width frame: set sizes to the shown width; the hero eager, the rest lazy, none hidden or faded in; a photograph in a nav menu, a tab, a carousel or a sideways-scrolling row drops loading="lazy", which may never fire there; data-source and data-subject stay on every picture):\n' + tags.join('\n'));
+  if (tags.length) console.log('\nthe <img> for each (the hero is sized 100vw, as Recipe 3 shows it full width, with a 780x975 phone crop in a <picture>; keep data-phone-fill on the hero picture or img; any other picture is sized for a half-width or full-width frame: set sizes to the shown width; the hero is eager with fetchpriority=high; the rest are lazy unless named by --eager id,id for a menu, tab or first-screen picture; none hidden or faded in; data-source and data-subject stay on every picture):\n' + tags.join('\n'));
   console.log('\n' + slash(credFile) + '\nonce the page\'s markup uses these files (credits reads the page for them, so not before): node ' + cmdPath(path.join(HERE, 'photos.mjs')) + ' credits --out ' + cmdPath(out) + (rel !== 'assets/img' ? ' --dir ' + rel : '') + ' prints the footer credits for the photographs it uses');
   if (failed.length) { console.log('\nnot saved:\n' + failed.join('\n')); process.exitCode = 1; }
 }

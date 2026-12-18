@@ -74,7 +74,8 @@ under the h2). A place sets `--t-h2: clamp(24px, .762vw + 21px, 32px)`.
 - **One accent at most,** from the client (its product, shopfront paint, tiles, a bag label): the
   primary button (the only filled accent), the focus ring, links, state in visuals, small marks and
   the one brand band; under 3% of a screen elsewhere; its label 4.5:1 on it and it 3:1 on the
-  ground. `--action` drives buttons, links and focus.
+  ground. `--action` drives buttons, links and focus; when the accent misses 3:1, use the ink for
+  those actions instead of lowering the contrast threshold.
 - **Grounds:** three tokens (`--g-main`, `--g-alt`, `--g-dark`), a brand band on product and place,
   and the tech CSS grounds: `backgrounds.md`. Dark pages and dark heroes are for tech only.
 - **The grade** (light or evening) is chosen once on load or by a click, never by scrolling; the dark
@@ -82,8 +83,14 @@ under the h2). A place sets `--t-h2: clamp(24px, .762vw + 21px, 32px)`.
 - **Words on a photograph** only in the hero and one closing band, on tech, product and service, on
   a crop whose calm part is dark and empty at the phone crop too, or on a solid box; no scrim or
   gradient over a photograph; never on a place.
-- **Never violet or lavender:** a token whose OKLCH hue falls between about 270 and 330 degrees is
-  turned to 255 (blue) or 345 (rose), whichever is nearer; a deal that returns violet is dealt again.
+- **Never violet or lavender:** a colored token whose OKLCH hue falls from 270° through 330° is
+  excluded; choose a hue nearer 255° (blue) or 345° (rose), whichever is nearer. `start.mjs deal`
+  and direct `css --palette` both apply the guard; `brand` rejects a custom `--bg`, `--ink`,
+  `--accent`, `--surface` or `--muted` in that range rather than silently changing the client's
+  color. Custom brand inputs are `#RGB` or `#RRGGBB`; `--ink` must contrast with `--bg` (7:1, or
+  4.5:1 on a place page), and an explicitly supplied `--surface` must meet the same text contrast.
+  The accent must reach 3:1 against the main ground; the generated accent label and muted token are
+  adjusted to readable values.
 
 ## Radius and buttons
 
