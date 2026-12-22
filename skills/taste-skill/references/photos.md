@@ -219,8 +219,10 @@ node <skill>/scripts/photos.mjs credits --out . --write     # the footer line an
   width. `--big id` adds the largest file to a full-bleed band only when it is within the 250 KB cap; `--lqip` puts the
   picture's 24px colours behind it.
 - A photograph in a nav menu or a tab panel drops `loading="lazy"`; neither holds more than it must (carousels and
-  sideways rows are never built). `object-position` is the subject's place (`focus`), so a phone's square crop keeps the cup or the hand; a
-  `wide` one (a row of three) keeps `--ratio: 66.7%` on its frame at every width.
+  sideways rows are never built). `photos.mjs fetch ... --eager id,id` prints those selected non-hero images without
+  the lazy attribute; it does not add `fetchpriority="high"` (reserved for the hero). Use it only for a first-screen,
+  menu or tab image, not for every picture on the page. `object-position` is the subject's place (`focus`), so a phone's
+  crop keeps the cup or the hand; a `wide` one (a row of three) keeps `--ratio: 66.7%` on its frame at every width.
 - **A photograph is visible from the first paint**: never in an element that starts at opacity 0, clipped or moved for a
   scroll reveal, never under a print, dissolve or mask that develops on load, never a video in its place. Shoot 1440,
   1024, 768 and 390 and look for any empty frame (a grey, blank or half-loaded frame counts): an empty ground is a fault.

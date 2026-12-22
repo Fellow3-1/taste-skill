@@ -52,6 +52,14 @@ third screen, never a height set by script.
 | 1,320 to 1,608 | two screens (1,200 to 1,320 warns) |
 | over 1,608 | split |
 
+These are intrinsic content heights before the section's screen height is assigned; a `min-height`
+or empty padding does not make a short block fit. Keep the metrics distinct: `section-height`
+checks one/two-screen height and fit; `T-fill` targets 55% of the section's content height (40% is
+WARN); `empty-area` warns above 35% uncovered area and fails above 50%; the layout check's `sparse`
+flags content spanning under half the section (55% is the aim). A visual may fill a section, but a
+large empty side or an oversized empty band still fails. Do not use `data-screen="free"` to waive
+these checks; the layout check reports that attribute as `screen-free` and continues measuring it.
+
 At 390 (`--padt` 96, `--padb` 48 plus the bar): one screen holds 464 to 700 - bar, two hold 1,268
 to 1,544 - bar; between, use `.g2m` or cut the phone copy. Split or cut a long feature grid; never
 shrink it.
@@ -287,6 +295,7 @@ node <skill>/assets/layout/check.mjs --url index.html --profile <own dir> \
 | `hero-fold` | the hero does not fill the first screen, runs past it, or the next section shows |
 | `hero-maxchars`, `hero-lines` | with the h1 lengthened to its `maxChars`, the hero runs past the screen or the h1 takes too many lines |
 | `screen-short`, `screen-height` | a section shorter than one screen, or not exactly one or two |
+| `screen-free` | a section uses `data-screen="free"` to try to skip the screen checks |
 | `sparse` | content fills under half the section (a picture's own frame counts whole) |
 | `neighbour`, `neighbour-ground` | another section's ink or ground shows in a section's tile |
 | `edge-left`, `edge-right`, `spill`, `bleed-one-side`, `one-sided` | a block off the lines, past them, out to one viewport edge, or visuals stopping short of the right line |
